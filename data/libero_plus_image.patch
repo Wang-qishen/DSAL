@@ -1,0 +1,16 @@
+--- a/libero/libero/envs/env_wrapper.py
++++ b/libero/libero/envs/env_wrapper.py
+@@ -51,6 +51,6 @@
+ 
+-    x = cv2.imdecode(np.fromstring(x.make_blob(), np.uint8),
++    x = cv2.imdecode(np.frombuffer(x.make_blob(), np.uint8),
+                     cv2.IMREAD_UNCHANGED)
+ 
+-    if x.shape != (224, 224):
++    if x.ndim == 3:
+         return np.clip(x[..., [2, 1, 0]], 0, 255)  # BGR to RGB
+@@ -104,3 +104,3 @@
+     assert (mapsize & (mapsize - 1) == 0)
+-    maparray = np.empty((mapsize, mapsize), dtype=np.float_)
++    maparray = np.empty((mapsize, mapsize), dtype=np.float64)
+     maparray[0, 0] = 0

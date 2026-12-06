@@ -1,0 +1,8 @@
+numpy==1.26.4
+scipy==1.15.3
+zarr==2.17.2
+numcodecs==0.12.1
+h5py>=3.10,<4
+opencv-python-headless>=4.8,<4.12
+transformers==4.57.6
+safetensors>=0.4

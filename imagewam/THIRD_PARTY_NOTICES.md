@@ -1,0 +1,7 @@
+# Third-party notices
+
+The ImageWAM backbone, transforms, conditioning, initialization, sampler and training logic incorporate MIT-licensed code. The upstream notice is reproduced in [LICENSE.MIT](LICENSE.MIT). See [ImageWAM](https://github.com/yuyangalin/ImageWAM) and the [source revision used for the backbone](https://github.com/zuo-kuangji/HumanWAM/tree/c848b365b5c3dca0b1abee78143bb8c93c2a5506).
+
+The reference geometry, simulation controller, dataset reader and related training utilities adapt the Apache-2.0 ImageWAM integration from [ODE Policy](https://github.com/NTUMARS/ODE-POLICY/tree/be781f9915c2aa50e3ca022d424f6d4fc95d0763/wam). This release adapts those components for DSAL supervision, parallel inference and local checkpoint loading. The Apache license text is in [LICENSE](LICENSE).
+
+External assets remain subject to their respective upstream terms. The preparation instructions fetch the [FLUX.2 source](https://github.com/black-forest-labs/flux2/tree/50fe5162777813d869182b139e83b10743caef15), [Klein base weights](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B/tree/a3b4f4849157f664bdbc776fd7453c2783562f4d), [Qwen3 weights](https://huggingface.co/Qwen/Qwen3-4B/tree/1cfa9a7208912126459214e8b04321603b3df60c), [LIBERO training data](https://huggingface.co/datasets/yuanty/LIBERO-fastwam/tree/ee018b997c430bb12b5bf3c892d744798c5a2f91) and optional [InternData-A1 pretrained ImageWAM weights](https://huggingface.co/yuyangalin/ImageWAM-FLUX.2-4B-InternData-A1-EE/tree/51a71ed9596ec3b3bae52a08f201fa6125a99814).

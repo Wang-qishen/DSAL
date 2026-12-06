@@ -1,0 +1,108 @@
+--- a/src/openpi/models/model.py
++++ b/src/openpi/models/model.py
+@@ -106,6 +106,11 @@
+     # Token loss mask (for FAST autoregressive model).
+     token_loss_mask: at.Bool[ArrayT, "*b l"] | None = None
+ 
++    # Continuous action supervision: episode mask, initial action, and pose normalization scale.
++    action_valid_mask: at.Bool[ArrayT, "*b ah"] | None = None
++    initial_pose: at.Float[ArrayT, "*b p"] | None = None
++    pose_scale: at.Float[ArrayT, "*b p"] | None = None
++
+     @classmethod
+     def from_dict(cls, data: at.PyTree[ArrayT]) -> "Observation[ArrayT]":
+         """This method defines the mapping between unstructured data (i.e., nested dict) to the structured Observation format."""
+@@ -126,6 +131,9 @@
+             tokenized_prompt_mask=data.get("tokenized_prompt_mask"),
+             token_ar_mask=data.get("token_ar_mask"),
+             token_loss_mask=data.get("token_loss_mask"),
++            action_valid_mask=data.get("action_valid_mask"),
++            initial_pose=data.get("initial_pose"),
++            pose_scale=data.get("pose_scale"),
+         )
+ 
+     def to_dict(self) -> at.PyTree[ArrayT]:
+@@ -205,6 +213,9 @@
+         tokenized_prompt_mask=observation.tokenized_prompt_mask,
+         token_ar_mask=observation.token_ar_mask,
+         token_loss_mask=observation.token_loss_mask,
++        action_valid_mask=observation.action_valid_mask,
++        initial_pose=observation.initial_pose,
++        pose_scale=observation.pose_scale,
+     )
+ 
+ 
+--- a/src/openpi/training/data_loader.py
++++ b/src/openpi/training/data_loader.py
+@@ -147,6 +147,11 @@
+ 
+     if data_config.prompt_from_task:
+         dataset = TransformedDataset(dataset, [_transforms.PromptFromLeRobotTask(dataset_meta.tasks)])
++
++    if getattr(data_config, "target_cache", None):
++        from dsal_vla.data import VirtualTargetDataset
++
++        dataset = VirtualTargetDataset(dataset, data_config.target_cache, horizon=action_horizon)
+ 
+     return dataset
+ 
+@@ -180,12 +185,17 @@
+             )
+         norm_stats = data_config.norm_stats
+ 
++    normalizer = _transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm)
++    if getattr(data_config, "target_cache", None) and not skip_norm_stats:
++        from dsal_vla.data import Normalize
++
++        normalizer = Normalize(norm_stats)
+     return TransformedDataset(
+         dataset,
+         [
+             *data_config.repack_transforms.inputs,
+             *data_config.data_transforms.inputs,
+-            _transforms.Normalize(norm_stats, use_quantiles=data_config.use_quantile_norm),
++            normalizer,
+             *data_config.model_transforms.inputs,
+         ],
+     )
+--- a/scripts/train.py
++++ b/scripts/train.py
+@@ -1,6 +1,7 @@
+ import dataclasses
+ import functools
+ import logging
++import os
+ import platform
+ from typing import Any
+ 
+@@ -200,7 +201,7 @@
+             f"Batch size {config.batch_size} must be divisible by the number of devices {jax.device_count()}."
+         )
+ 
+-    jax.config.update("jax_compilation_cache_dir", str(epath.Path("~/.cache/jax").expanduser()))
++    jax.config.update("jax_compilation_cache_dir", os.environ.get("JAX_COMPILATION_CACHE_DIR", str(epath.Path("~/.cache/jax").expanduser())))
+ 
+     rng = jax.random.key(config.seed)
+     train_rng, init_rng = jax.random.split(rng)
+@@ -248,6 +249,9 @@
+     )
+ 
+     start_step = int(train_state.step)
++    if resuming:
++        for _ in range(start_step):
++            batch = next(data_iter)
+     pbar = tqdm.tqdm(
+         range(start_step, config.num_train_steps),
+         initial=start_step,
+@@ -269,8 +273,9 @@
+             infos = []
+         batch = next(data_iter)
+ 
+-        if (step % config.save_interval == 0 and step > start_step) or step == config.num_train_steps - 1:
+-            _checkpoints.save_state(checkpoint_manager, train_state, data_loader, step)
++        completed = step + 1
++        if completed % config.save_interval == 0 or completed == config.num_train_steps:
++            _checkpoints.save_state(checkpoint_manager, train_state, data_loader, completed)
+ 
+     logging.info("Waiting for checkpoint manager to finish")
+     checkpoint_manager.wait_until_finished()

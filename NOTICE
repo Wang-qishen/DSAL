@@ -1,0 +1,10 @@
+Dynamics-Supervised Continuous Action Learning (DSAL)
+
+Portions of the LIBERO visuomotor implementation and training-data geometry
+are adapted from ODE Policy (https://github.com/NTUMARS/ODE-POLICY).
+The license for these portions is Apache-2.0. Modifications implement DSAL
+training, checkpoint loading and simulation inference.
+
+The VLA virtual-target conversion and FiLM layers also adapt ODE Policy.
+The VLA component uses openpi (https://github.com/Physical-Intelligence/openpi).
+ImageWAM-derived portions retain the notices and MIT license in imagewam/.
