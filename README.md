@@ -2,14 +2,15 @@
 
 # Dynamics-Supervised Continuous Action Learning
 
-**Qishen Wang**<sup>1</sup>, **Jisong Cai**<sup>2</sup>, **Yitian Liu**<sup>2</sup>, **Zanxin Chen**<sup>2</sup>, **Hengtao Li**<sup>3</sup>,<br>
-**Pengxiang Ding**<sup>4</sup>, **Yao Mu**<sup>2,&dagger;,&ddagger;</sup>, **Feng Zhao**<sup>1,&dagger;</sup>, **Dahua Lin**<sup>5,&dagger;</sup>
+**Qishen Wang**<sup>1,2</sup>, **Jisong Cai**<sup>3,2</sup>, **Yitian Liu**<sup>3</sup>, **Zanxin Chen**<sup>3,2</sup>, **Hengtao Li**<sup>4</sup>,<br>
+**Pengxiang Ding**<sup>5</sup>, **Dahua Lin**<sup>6</sup>, **Weinan Zhang**<sup>3,2</sup>, **Feng Zhao**<sup>1,&dagger;</sup>, **Yao Mu**<sup>3,2,&dagger;,&ddagger;</sup>
 
 <sup>1</sup>University of Science and Technology of China &nbsp;&middot;&nbsp;
-<sup>2</sup>Shanghai Jiao Tong University &nbsp;&middot;&nbsp;
-<sup>3</sup>The Hong Kong University of Science and Technology (Guangzhou)<br>
-<sup>4</sup>Zhejiang University &nbsp;&middot;&nbsp;
-<sup>5</sup>The Chinese University of Hong Kong
+<sup>2</sup>Shanghai AI Laboratory &nbsp;&middot;&nbsp;
+<sup>3</sup>Shanghai Jiao Tong University<br>
+<sup>4</sup>The Hong Kong University of Science and Technology (Guangzhou) &nbsp;&middot;&nbsp;
+<sup>5</sup>Zhejiang University &nbsp;&middot;&nbsp;
+<sup>6</sup>The Chinese University of Hong Kong
 
 <sup>&dagger;</sup>Corresponding authors &nbsp;&nbsp; <sup>&ddagger;</sup>Project leader
 
@@ -86,7 +87,7 @@ If you find DSAL useful in your research, please consider citing:
 ```bibtex
 @article{wang2026dsal,
   title   = {Dynamics-Supervised Continuous Action Learning},
-  author  = {Wang, Qishen and Cai, Jisong and Liu, Yitian and Chen, Zanxin and Li, Hengtao and Ding, Pengxiang and Mu, Yao and Zhao, Feng and Lin, Dahua},
+  author  = {Wang, Qishen and Cai, Jisong and Liu, Yitian and Chen, Zanxin and Li, Hengtao and Ding, Pengxiang and Lin, Dahua and Zhang, Weinan and Zhao, Feng and Mu, Yao},
   journal = {arXiv preprint},
   year    = {2026}
 }
