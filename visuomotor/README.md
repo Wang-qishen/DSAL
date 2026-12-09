@@ -1,6 +1,6 @@
 # Visuomotor policy
 
-The policy conditions on eight 128 × 128 agent-view images, the corresponding end-effector states and a frozen CLIP text embedding. During training, each observation window supplies eight random continuous-time action labels. During rollout, one forward pass predicts eight virtual pose and gripper targets at 20 Hz. A closed-loop operational-space controller tracks each pose from the current simulator state.
+The policy conditions on eight 128 × 128 agent-view images, the corresponding end-effector states and a frozen CLIP text embedding. During training, each observation window supplies eight random continuous-time action labels. During rollout, the policy predicts eight virtual pose and gripper targets in parallel via a batched forward pass at 20 Hz. A closed-loop operational-space controller tracks each pose from the current simulator state.
 
 ## Install and prepare LIBERO
 

@@ -1,47 +1,97 @@
+<div align="center">
+
 # Dynamics-Supervised Continuous Action Learning
 
-DSAL learns to predict continuous actions from demonstrations. A tracking law supplies a
-closed-form training target at each queried time. At inference, the action head predicts a
-chunk of actions in one forward pass.
+**Qishen Wang**<sup>1</sup>, **Jisong Cai**<sup>2</sup>, **Yitian Liu**<sup>2</sup>, **Zanxin Chen**<sup>2</sup>, **Hengtao Li**<sup>3</sup>,<br>
+**Pengxiang Ding**<sup>4</sup>, **Yao Mu**<sup>2,&dagger;,&ddagger;</sup>, **Feng Zhao**<sup>1,&dagger;</sup>, **Dahua Lin**<sup>5,&dagger;</sup>
 
-![A manipulation demonstration, its analytical action targets and their use in training](assets/teaser.png)
+<sup>1</sup>University of Science and Technology of China &nbsp;&middot;&nbsp;
+<sup>2</sup>Shanghai Jiao Tong University &nbsp;&middot;&nbsp;
+<sup>3</sup>The Hong Kong University of Science and Technology (Guangzhou)<br>
+<sup>4</sup>Zhejiang University &nbsp;&middot;&nbsp;
+<sup>5</sup>The Chinese University of Hong Kong
 
-## Train a policy and run it in simulation
+<sup>&dagger;</sup>Corresponding authors &nbsp;&nbsp; <sup>&ddagger;</sup>Project leader
 
-| Policy | Configurations | Training, checkpoint loading and rollout |
-| --- | --- | --- |
-| Visuomotor | Image-conditioned DSAL policy | [Visuomotor guide](visuomotor/README.md) |
-| Vision-language-action | π₀.₅ with a small DSAL head or a full-size action expert, with pretrained or random expert initialization for the latter | [π₀.₅ guide](vla/README.md) |
-| World-action model | ImageWAM with a small or full-size DSAL expert, including InternData-A1 initialization | [ImageWAM guide](imagewam/README.md) |
+[![Paper](https://img.shields.io/badge/Paper-arXiv%20(Coming%20Soon)-b31b1b.svg)](#citation)
+[![Hugging Face](https://img.shields.io/badge/Checkpoints-Hugging%20Face-ffd21e.svg?logo=huggingface&logoColor=black)](https://huggingface.co/shmooWang/DSAL)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-Start with the guide for your architecture. Each uses its own software environment and
-specifies the public demonstrations and base model assets it requires. Supply a local
-checkpoint from training to the inference command in that guide.
-[Simulator and visuomotor data setup](docs/simulation.md) covers LIBERO installation,
-camera assets and HDF5 conversion.
+</div>
 
-## Simulation results
+<p align="center">
+  <img src="assets/teaser.png" alt="Overview of Dynamics-Supervised Continuous Action Learning (DSAL)" width="100%">
+</p>
 
-Success rates (%) at the final training checkpoint. Visuomotor values are the mean and
-sample standard deviation across three training seeds. The remaining rows report one
-training seed per configuration.
+## Overview
 
-| Architecture | DSAL configuration | LIBERO | LIBERO-Plus |
-| --- | --- | ---: | ---: |
-| Visuomotor | 24M, 50 demonstrations per task | 94.08 ± 1.04 | 61.44 ± 1.00 |
-| π₀.₅ | Small head | 93.25 | 76.69 |
-| π₀.₅ | Full expert, pretrained | 95.75 | 80.78 |
-| π₀.₅ | Full expert, random initialization | 89.00 | 72.16 |
-| ImageWAM | Small head | 98.20 | 91.33 |
-| ImageWAM | Full expert | 98.20 | 85.96 |
-| ImageWAM | Full expert, InternData-A1 initialization | 99.60 | 86.35 |
+Robot imitation learning typically supervises discrete action samples, whereas physical execution is a continuous dynamical process. This motivates two progressive core scientific questions:
 
-Per seed, the standard benchmark comprises 800 episodes for visuomotor, 400 for π₀.₅
-and 1,000 for ImageWAM. LIBERO-Plus comprises 1,200 instances for visuomotor and 2,008
-for π₀.₅ and ImageWAM. Compare results within each protocol.
+1. *Is the continuous dynamical evolution of actions in physical time a more fundamental and effective object of learning than discrete action samples?*
+2. *If continuous action dynamics serves as the object of learning, at which level of action learning should continuous-time inductive bias be placed?*
+
+Existing continuous action learning places continuity at either the **representation level**—restricting expressiveness to prescribed function families such as splines or neural implicit fields—or the **generation level**, where sequential numerical integration along physical time incurs latency and error accumulation.
+
+We propose **Dynamics-Supervised Continuous Action Learning (DSAL)**, positing continuous dynamical evolution as a more fundamental learning object and placing continuous-time inductive bias at the **supervision level** for the first time. Modeling continuous action evolution with an ordinary differential equation:
+
+$$\frac{da(t)}{dt} = \dot{\gamma}(t) + k(\gamma(t) - a(t)), \quad a(s) = a_s,$$
+
+DSAL uses its closed-form analytic solution to construct integration-error-free supervision targets at arbitrary query times $t \ge s$:
+
+$$a(t) = \gamma(t) + e^{-k(t-s)}[a_s - \gamma(s)].$$
+
+This simultaneously removes representation-level basis constraints and generation-level sequential integration, enabling general policies—across visuomotor networks, vision-language-action (VLA) models, and world action models (WAMs)—to learn the continuous-time solution map and generate future action chunks **in parallel via a batched forward pass**.
+
+<p align="center">
+  <img src="assets/paradigm.png" alt="Comparison of representation-level, generation-level, and supervision-level continuous action learning" width="100%">
+</p>
+
+## Key Highlights
+
+- **Strongest Accuracy & Distribution-Shift Generalization**: Across visuomotor, VLA (π₀.₅), and WAM (ImageWAM) architectures in simulation, DSAL achieves up to **99.60%** on standard LIBERO and **91.33%** on LIBERO-Plus, improving mean visuomotor success rate under distribution shift by **+19.00 percentage points** over the explicit ODE baseline (**61.44%** vs. 42.44%).
+- **Faster Training & Parallel Inference**: Cuts visuomotor training compute cost by **48.6%** and accelerates action-head inference by **8.93&times;&ndash;12.56&times;** across all three policy architectures.
+- **Data Efficiency, Parameter Efficiency & Smoothness**: Leads explicit ODE by **+13.13 percentage points** with only 5 demonstrations per task, sustains **93.04%** success rate with a 1.5M action module, and produces the smoothest closed-loop trajectories.
+- **Real-Robot Validation**: On a real-robot platform across four manipulation tasks, DSAL improves mean task success rate by **+20.00 percentage points** for the visuomotor policy (**5.64&times;** speedup) and **+17.50 percentage points** for the WAM (**4.06&times;** speedup) with markedly lower jerk, alongside consistent gains on VLA. *(This repository releases the simulation training/inference codebase and checkpoints across all three architectures.)*
+
+## Best Simulation Results
+
+| Policy Family | Flagship Configuration | LIBERO (%) | LIBERO-Plus (%) | Guide |
+| --- | --- | ---: | ---: | --- |
+| **Visuomotor** | 24M, 50 demos/task (3 seeds) | **94.08 &plusmn; 1.04** | **61.44 &plusmn; 1.00** | [Visuomotor guide](visuomotor/README.md) |
+| **π₀.₅ (VLA)** | Full action expert (pretrained) | **95.75** | **80.78** | [π₀.₅ guide](vla/README.md) |
+| **ImageWAM (WAM)** | Full action expert (InternData-A1) | **99.60** | 86.35 | [ImageWAM guide](imagewam/README.md) |
+| **ImageWAM (WAM)** | Small action head | 98.20 | **91.33** | [ImageWAM guide](imagewam/README.md) |
+
+## Pretrained Checkpoints & Quick Start
+
+All **33 final simulation checkpoints** (27 Visuomotor checkpoints spanning capacities, demonstration counts, and 3 seeds; 3 π₀.₅ VLA variants; and 3 ImageWAM variants) are hosted on Hugging Face: **[`shmooWang/DSAL`](https://huggingface.co/shmooWang/DSAL)**.
+
+1. **Simulator & data setup**: Follow [docs/simulation.md](docs/simulation.md) for LIBERO / LIBERO-Plus installation, rendering, and visuomotor Zarr conversion.
+2. **Architecture-specific training & rollout**: Follow the dedicated guide for [Visuomotor](visuomotor/README.md), [π₀.₅ VLA](vla/README.md), or [ImageWAM](imagewam/README.md).
+3. **Run the main visuomotor checkpoint**:
+
+```bash
+export DSAL_WEIGHTS="$PWD/checkpoints"
+hf download shmooWang/DSAL visuomotor/24M/50-demos/seed-42/model.pt \
+    --local-dir "$DSAL_WEIGHTS"
+python -m visuomotor.infer \
+    --checkpoint "$DSAL_WEIGHTS/visuomotor/24M/50-demos/seed-42/model.pt" \
+    --suite libero_spatial --task 0 --initial-state 0
+```
+
+## Citation
+
+If you find DSAL useful in your research, please consider citing:
+
+```bibtex
+@article{wang2026dsal,
+  title   = {Dynamics-Supervised Continuous Action Learning},
+  author  = {Wang, Qishen and Cai, Jisong and Liu, Yitian and Chen, Zanxin and Li, Hengtao and Ding, Pengxiang and Mu, Yao and Zhao, Feng and Lin, Dahua},
+  journal = {arXiv preprint},
+  year    = {2026}
+}
+```
 
 ## License
 
-DSAL source code is provided under [Apache-2.0](LICENSE), subject to the third-party
-notices accompanying the individual components. Datasets, pretrained weights and
-the paper figure are separate assets.
+DSAL source code is released under the [Apache-2.0 License](LICENSE), subject to the third-party notices accompanying individual components. Datasets, pretrained base weights, and paper figures remain subject to their respective upstream terms.

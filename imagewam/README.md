@@ -1,6 +1,6 @@
 # DSAL with ImageWAM
 
-Train an ImageWAM policy on the four LIBERO simulation suites and use a local checkpoint to predict action chunks. Each training example pairs a current observation with eight continuous query times and analytical pose targets. At inference one action-head pass predicts 12 pose targets and 12 gripper states, spanning 0.05–0.60 seconds at 20 Hz.
+Train an ImageWAM policy on the four LIBERO simulation suites and use a local checkpoint to predict action chunks. Each training example pairs a current observation with eight continuous query times and analytical pose targets. At inference, the action head predicts 12 pose targets and 12 gripper states in parallel via a batched forward pass, spanning 0.05–0.60 seconds at 20 Hz.
 
 | Configuration | Action prediction | Initialization |
 | --- | --- | --- |

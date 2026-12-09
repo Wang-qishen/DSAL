@@ -1,6 +1,6 @@
 # DSAL for π₀.₅ on LIBERO
 
-The three recipes share a pretrained π₀.₅ visual-language backbone. All trainable parameters, including that backbone, are fine-tuned. Each model predicts eight virtual pose targets and gripper commands in one forward pass.
+The three recipes share a pretrained π₀.₅ visual-language backbone. All trainable parameters, including that backbone, are fine-tuned. Each model predicts eight virtual pose targets and gripper commands in parallel via a batched forward pass.
 
 | `--head` | Action head | Initialization |
 | --- | --- | --- |
