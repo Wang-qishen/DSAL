@@ -14,7 +14,7 @@
 
 <sup>&dagger;</sup>Corresponding authors &nbsp;&nbsp; <sup>&ddagger;</sup>Project leader
 
-[![Paper](https://img.shields.io/badge/Paper-arXiv%20(Coming%20Soon)-b31b1b.svg)](#citation)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.14443-b31b1b.svg)](https://arxiv.org/abs/2612.14443)
 [![Hugging Face](https://img.shields.io/badge/Checkpoints-Hugging%20Face-ffd21e.svg?logo=huggingface&logoColor=black)](https://huggingface.co/shmooWang/DSAL)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
@@ -88,7 +88,7 @@ If you find DSAL useful in your research, please consider citing:
 @article{wang2026dsal,
   title   = {Dynamics-Supervised Continuous Action Learning},
   author  = {Wang, Qishen and Cai, Jisong and Liu, Yitian and Chen, Zanxin and Li, Hengtao and Ding, Pengxiang and Lin, Dahua and Zhang, Weinan and Zhao, Feng and Mu, Yao},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.14443},
   year    = {2026}
 }
 ```
