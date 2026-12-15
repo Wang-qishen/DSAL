@@ -93,6 +93,16 @@ If you find DSAL useful in your research, please consider citing:
 }
 ```
 
+## Acknowledgements
+
+This codebase builds upon and benefits from several open-source projects and pretrained models:
+
+- [ODE Policy](https://github.com/NTUMARS/ODE-POLICY) for the LIBERO visuomotor utilities, virtual-target pose formulation, and cross-architecture integration references.
+- [openpi](https://github.com/Physical-Intelligence/openpi) for the π₀.₅ VLA framework, pretrained weights, and LIBERO dataset pipeline.
+- [ImageWAM](https://github.com/yuyangalin/ImageWAM) (along with [FLUX.2](https://github.com/black-forest-labs/flux2) and [Qwen3](https://huggingface.co/Qwen/Qwen3-4B)) for the world action model backbone and pretrained assets.
+
+Detailed component-level attributions and upstream license notices are provided in [NOTICE](NOTICE), [vla/README.md](vla/README.md), and [imagewam/THIRD_PARTY_NOTICES.md](imagewam/THIRD_PARTY_NOTICES.md).
+
 ## License
 
 DSAL source code is released under the [Apache-2.0 License](LICENSE), subject to the third-party notices accompanying individual components. Datasets, pretrained base weights, and paper figures remain subject to their respective upstream terms.
